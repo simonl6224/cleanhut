@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CleanHut | Move-in cleaning for new homes</title>
+<meta name="claude:search" content="A short premium scroll website for CleanHut, a cleaning company that cleans brand-new homes before move-in. The page opens on a screen covered in construction dust that a mop wipes clean to reveal the CleanHut logo, then a mop slides across very dirty new rooms as you scroll, leaving each one clean, while a 3D word flips from the dirty state to the clean one. It ends with the team photo, an offer and the phone number. Bright, airy, white and navy, like a modern product launch page.">
+<meta name="description" content="CleanHut cleans brand-new homes before you move in. Call 845-898-2706.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2306446A'/><path d='M8 17 16 9l8 8' fill='none' stroke='%23F1A53B' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/><path d='M11 17v6h10v-6' fill='none' stroke='%2310AFE5' stroke-width='3' stroke-linejoin='round'/></svg>">
+<link rel="preload" href="fonts/outfit-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+/*
+  VOICE   calm and plain. Few words. The rooms do the talking.
+  IDEA    a single mop pass: scroll pushes the mop, the room turns clean behind it.
+  PICTURE real rooms, filthy and clean in the same frame; the original logo, untouched; 3D words.
+  COLOUR  air white, frost, deep navy ink, brand navy, sky blue as the wet shine; roof orange only inside the logo.
+  TYPE    Outfit for the 3D words and headings, Geist for everything you read.
+  LAYOUT  one bright hero, one pinned room stage for three rooms, one close. About five scrolls.
+*/
+@font-face { font-family: "Outfit"; src: url(fonts/outfit-var.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist"; src: url(fonts/geist-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url(fonts/geist-sans-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Geist"; src: url(fonts/geist-sans-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+:root {
+  --air: #F5F8FA; --frost: #E6EEF3; --ink: #0D2231; --slate: #4A6071; --navy: #06446A; --sky: #10AFE5; --roof: #F1A53B;
+  --sc-canvas: var(--air); --sc-surface: #fff; --sc-ink: var(--ink); --sc-ink-soft: var(--slate);
+  --sc-accent: var(--navy); --sc-accent-ink: #fff; --sc-shadow-color: 205 45% 20%;
+  --sc-font-display: "Outfit", system-ui, sans-serif; --sc-font-text: "Geist", system-ui, sans-serif;
+}
+html { scroll-behavior: auto; }
+body { background: var(--air); color: var(--ink); font-size: 16px; line-height: 1.6; letter-spacing: 0; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.call { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px 0 18px; border-radius: 999px; background: var(--navy); color: #fff; font: 600 15px/1 "Geist", system-ui, sans-serif; text-decoration: none; white-space: nowrap; box-shadow: 0 1px 2px rgba(6,68,106,.3), 0 10px 24px -10px rgba(6,68,106,.6); transition: transform 140ms var(--sc-ease-out), background-color 160ms var(--sc-ease-out); }
+.call svg { width: 16px; height: 16px; }
+.call:active { transform: translateY(1px) scale(.98); }
+@media (hover: hover) and (pointer: fine) { .call:hover { background: #0A5683; } }
+.call:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; border-radius: 999px; }
+.fallback { display: none; }
+.no3d .fallback { display: block; }
+.no3d .word canvas, .no3d .close__mark canvas { display: none; }
+</style>
+</head>
+<body>
+
+
+<!-- ============================================================= bar -->
+<style>
+.bar { position: fixed; z-index: 60; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 18px clamp(18px, 3.4vw, 48px); pointer-events: none; }
+.bar > * { pointer-events: auto; position: relative; }
+.bar::before { content: ""; position: absolute; inset: 0 0 -24px; background: linear-gradient(180deg, rgba(245,248,250,.92) 0%, rgba(245,248,250,.6) 55%, rgba(245,248,250,0) 100%); pointer-events: none; transition: opacity 260ms var(--sc-ease-out); }
+.bar[data-hero]::before { opacity: 0; }
+.bar__logo { width: 132px; height: auto; transition: opacity 260ms var(--sc-ease-out), transform 260ms var(--sc-ease-out); }
+.bar > * { transition: opacity 260ms var(--sc-ease-out), transform 260ms var(--sc-ease-out); }
+.bar[data-hero] > * { opacity: 0; transform: translateY(-6px); pointer-events: none; visibility: hidden; }
+.bar .call { height: 42px; font-size: 14px; padding: 0 18px 0 15px; background: rgba(255,255,255,.92); color: var(--navy); box-shadow: 0 1px 2px rgba(13,34,49,.12), 0 8px 22px -12px rgba(13,34,49,.35); }
+@media (hover: hover) and (pointer: fine) { .bar .call:hover { background: #fff; } }
+@media (max-width: 640px) { .bar { padding: 12px 14px; } .bar__logo { width: 104px; } .bar .call { height: 38px; font-size: 13px; padding: 0 14px 0 12px; } }
+</style>
+<header class="bar" data-hero>
+  <a href="#top" aria-label="CleanHut, back to top"><img class="bar__logo" src="assets/logo.webp" width="978" height="342" alt="CleanHut"></a>
+  <a class="call" href="tel:+18458982706"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>845-898-2706</a>
+</header>
+
+<main>
+
+<!-- ============================================================ hero -->
+<style>
+.hero { position: relative; min-height: 100svh; display: grid; place-items: center; text-align: center; overflow: hidden; background: radial-gradient(90% 70% at 50% 38%, #FFFFFF 0%, var(--air) 55%, #E4ECF2 100%); }
+.hero__inner { position: relative; z-index: 2; width: min(1240px, 94vw); padding: 14vh 0 10vh; }
+.hero__mark { position: relative; display: block; width: min(1060px, 86vw); margin: 0 auto; perspective: 1400px; }
+.hero__tilt { position: relative; display: block; transform-origin: 50% 60%; will-change: transform; }
+.hero__logo { position: relative; display: block; width: 100%; height: auto; transform-origin: 50% 60%; filter: drop-shadow(0 2px 1px rgba(6,68,106,.18)) drop-shadow(0 18px 28px rgba(6,68,106,.16)); will-change: transform; }
+.hero__floor { position: absolute; left: 12%; right: 12%; bottom: -18%; height: 24%; background: radial-gradient(50% 50% at 50% 50%, rgba(13,34,49,.16), rgba(13,34,49,0) 70%); filter: blur(6px); }
+.hero__light { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.hero__light::before { content: ""; position: absolute; left: -10%; top: -30%; width: 70%; height: 130%; background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.95) 48%, rgba(255,255,255,0) 66%); filter: blur(30px); transform: rotate(8deg); opacity: .9; }
+.hero__light::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(180deg, rgba(220,230,238,0) 0%, rgba(214,225,234,.7) 100%); }
+.hero__dust { display: none; }
+.js .hero__dust { display: block; position: absolute; inset: 0; z-index: 20; pointer-events: none; background: url(assets/dust.webp) center / cover, rgba(186,179,168,.38); background-blend-mode: multiply; mix-blend-mode: multiply; -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--wx, 120) * 1% - 4%), transparent calc(var(--wx, 120) * 1% + 4%)); mask-image: linear-gradient(90deg, #000 calc(var(--wx, 120) * 1% - 4%), transparent calc(var(--wx, 120) * 1% + 4%)); }
+.hero__dust[hidden] { display: none; }
+.hero__puff { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+.hero__shine { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, rgba(255,255,255,0) 42%, rgba(255,255,255,.9) 50%, rgba(255,255,255,0) 58%) 120% 0 / 260% 100% no-repeat; -webkit-mask: url(assets/logo-hero.webp) center / 100% 100% no-repeat; mask: url(assets/logo-hero.webp) center / 100% 100% no-repeat; }
+.hero.is-shining .hero__shine { opacity: 1; animation: shine 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes shine { to { background-position: -20% 0; } }
+.js .hero [data-intro] { opacity: 0; transform: translateY(16px); }
+.hero.is-open [data-intro] { opacity: 1; transform: none; transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hero.is-open .call[data-intro] { transition-delay: 140ms; }
+@media (prefers-reduced-motion: reduce) { .hero.is-shining .hero__shine { animation: none; opacity: 0; } .js .hero [data-intro] { transform: none; } }
+.hero__mop { position: absolute; z-index: 45; right: 9vw; bottom: -10vh; height: min(84vh, 86vw); width: auto; pointer-events: none; transform-origin: 50% 95%; filter: drop-shadow(-22px 30px 26px rgba(13,34,49,.26)) drop-shadow(0 4px 6px rgba(13,34,49,.18)); will-change: transform; }
+.hero p { margin: clamp(56px, 10vh, 96px) auto 0; max-width: 30ch; color: var(--ink); font: 400 clamp(19px, .5vw + 15px, 22px)/1.45 "Geist", sans-serif; letter-spacing: -0.01em; text-wrap: balance; }
+.hero .call { margin-top: 30px; }
+@media (max-width: 640px) { .hero__inner { padding-top: 18vh; } .hero__mark { width: 94vw; } .hero p { margin-top: 44px; } .hero__mop { right: -8vw; height: 54vh; bottom: -6vh; } }
+</style>
+<section class="hero" id="top">
+  <div class="hero__light" aria-hidden="true"></div>
+  <div class="hero__inner">
+    <h1 class="hero__mark"><span class="vh">CleanHut, professional cleaning services</span>
+      <span class="hero__floor" aria-hidden="true"></span>
+      <span class="hero__tilt" data-tilt><img class="hero__logo" src="assets/logo-hero.webp" width="1956" height="684" alt=""><span class="hero__shine" aria-hidden="true"></span></span>
+    </h1>
+    <p data-intro>We clean brand-new homes after the builders leave, so you move into a house that is ready.</p>
+    <a class="call" data-intro href="tel:+18458982706"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Call 845-898-2706</a>
+  </div>
+  <div class="hero__dust" aria-hidden="true"></div>
+  <canvas class="hero__puff" aria-hidden="true"></canvas>
+  <img class="hero__mop" src="assets/mop.webp" width="936" height="1557" alt="" aria-hidden="true">
+</section>
+
+<!-- =========================================================== rooms -->
+<style>
+.rooms { padding: clamp(72px, 12vh, 140px) 0 clamp(40px, 6vh, 72px); background: var(--air); }
+.rooms__intro { width: min(980px, 100% - 2 * clamp(20px, 5vw, 80px)); margin: 0 auto clamp(48px, 9vh, 96px); text-align: center; }
+.rooms__intro h2 { margin: 0; font: 600 clamp(44px, 5vw + 8px, 104px)/0.96 "Outfit", sans-serif; letter-spacing: -0.045em; color: var(--ink); text-wrap: balance; }
+.rooms__intro p { margin: 24px auto 0; max-width: 44ch; font-size: 17px; color: var(--slate); text-wrap: balance; }
+.panel { position: relative; height: calc(100svh + 46svh); margin: 0 auto; width: calc(100% - 2 * clamp(10px, 1.6vw, 24px)); }
+.panel + .panel { margin-top: clamp(16px, 3vh, 32px); }
+.panel__stage { position: sticky; top: clamp(10px, 1.6vw, 24px); height: calc(100svh - 2 * clamp(10px, 1.6vw, 24px)); border-radius: clamp(18px, 2vw, 32px); overflow: hidden; background: #d9e0e6; box-shadow: 0 2px 4px rgba(13,34,49,.08), 0 30px 60px -30px rgba(13,34,49,.35); isolation: isolate; }
+.panel__stage img.ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.panel__stage img.ph:not(.clean) { filter: saturate(.62) sepia(.18) contrast(.9) brightness(.9); }
+.panel__stage img.clean { filter: saturate(1.12) contrast(1.05) brightness(1.04); -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--bx, 115) * 1% - 2.5%), #000 calc(var(--bx, 115) * 1% + 2.5%)); mask-image: linear-gradient(90deg, transparent calc(var(--bx, 115) * 1% - 2.5%), #000 calc(var(--bx, 115) * 1% + 2.5%)); }
+.sheen { position: absolute; top: 0; bottom: 0; width: 16%; left: calc(var(--bx, 115) * 1%); z-index: 3; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(232,248,255,.38) 22%, rgba(255,255,255,.14) 55%, rgba(255,255,255,0) 100%); mix-blend-mode: screen; opacity: var(--so, 0); }
+.mop { position: absolute; z-index: 5; bottom: -4%; left: 0; height: min(84%, 70vw); width: auto; pointer-events: none; transform-origin: 50% 92%; filter: drop-shadow(-18px 26px 24px rgba(13,34,49,.28)) drop-shadow(0 4px 5px rgba(13,34,49,.2)); will-change: transform; }
+.scrim { position: absolute; z-index: 4; left: 0; bottom: 0; width: 60%; height: 52%; pointer-events: none; background: radial-gradient(85% 90% at 0% 100%, rgba(247,250,252,.9) 0%, rgba(247,250,252,.62) 42%, rgba(247,250,252,0) 78%); }
+.word { position: absolute; z-index: 6; left: 0; bottom: 0; width: min(52%, 720px); height: clamp(150px, 26vh, 260px); pointer-events: none; }
+.word canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.word .fallback { position: absolute; left: clamp(20px, 4vw, 64px); bottom: clamp(24px, 5vh, 56px); font: 700 clamp(56px, 9vh, 120px)/1 "Outfit", sans-serif; letter-spacing: -0.03em; color: var(--navy); }
+@media (max-width: 760px) {
+  .rooms__intro h2 { font-size: 44px; }
+  .panel { height: calc(100svh + 36svh); }
+  .mop { height: 46%; bottom: 34%; }
+  .scrim { width: 100%; height: 40%; background: linear-gradient(0deg, rgba(247,250,252,.9) 0%, rgba(247,250,252,.6) 50%, rgba(247,250,252,0) 100%); }
+  .word { width: 100%; height: 150px; }
+}
+@media (prefers-reduced-motion: reduce) { .panel { height: auto; } .panel__stage { position: relative; top: 0; } }
+</style>
+<section class="rooms" aria-labelledby="rooms-h">
+  <div class="rooms__intro" data-sc-in data-sc-stagger="80">
+    <h2 id="rooms-h">We clean everywhere.</h2>
+    <p>Floors, walls, windows, cabinets and every corner in between. Nothing from the build follows you in.</p>
+  </div>
+  <div class="panel" data-panel="0">
+    <div class="panel__stage">
+      <picture><source media="(max-width: 760px)" srcset="assets/living-m-dusty.webp"><img class="ph" src="assets/living-dusty.webp" width="2400" height="1350" alt="A new living room buried in drywall dust, boot prints, debris and tape."></picture>
+      <picture><source media="(max-width: 760px)" srcset="assets/living-m-clean.webp"><img class="ph clean" src="assets/living-clean.webp" width="2400" height="1350" alt="The same living room, spotless, with a shining oak floor."></picture>
+      <div class="sheen" aria-hidden="true"></div>
+      <div class="scrim" aria-hidden="true"></div>
+      <img class="mop" src="assets/mop.webp" width="936" height="1557" alt="" aria-hidden="true">
+      <div class="word" data-word="Dusty|Fresh" aria-hidden="true"><span class="fallback">Fresh</span></div>
+    </div>
+  </div>
+  <div class="panel" data-panel="1">
+    <div class="panel__stage">
+      <picture><source media="(max-width: 760px)" srcset="assets/kitchen-m-dusty.webp"><img class="ph" src="assets/kitchen-dusty.webp" width="2400" height="1350" loading="lazy" alt="A new kitchen covered in dust, plaster and debris."></picture>
+      <picture><source media="(max-width: 760px)" srcset="assets/kitchen-m-clean.webp"><img class="ph clean" src="assets/kitchen-clean.webp" width="2400" height="1350" loading="lazy" alt="The same kitchen, clean and gleaming."></picture>
+      <div class="sheen" aria-hidden="true"></div>
+      <div class="scrim" aria-hidden="true"></div>
+      <img class="mop" src="assets/mop.webp" width="936" height="1557" alt="" aria-hidden="true">
+      <div class="word" data-word="Grimy|Spotless" aria-hidden="true"><span class="fallback">Spotless</span></div>
+    </div>
+  </div>
+  <div class="panel" data-panel="2">
+    <div class="panel__stage">
+      <picture><source media="(max-width: 760px)" srcset="assets/bath-m-dusty.webp"><img class="ph" src="assets/bath-dusty.webp" width="2400" height="1350" loading="lazy" alt="A new bathroom covered in grout haze, dust and debris."></picture>
+      <picture><source media="(max-width: 760px)" srcset="assets/bath-m-clean.webp"><img class="ph clean" src="assets/bath-clean.webp" width="2400" height="1350" loading="lazy" alt="The same bathroom, clean and shining."></picture>
+      <div class="sheen" aria-hidden="true"></div>
+      <div class="scrim" aria-hidden="true"></div>
+      <img class="mop" src="assets/mop.webp" width="936" height="1557" alt="" aria-hidden="true">
+      <div class="word" data-word="Hazy|Shining" aria-hidden="true"><span class="fallback">Shining</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== close -->
+<style>
+.close { position: relative; background: linear-gradient(180deg, var(--air) 0%, #FFFFFF 40%, var(--frost) 100%); padding-top: clamp(96px, 16vh, 180px); text-align: center; }
+.close__head { width: min(1040px, 100% - 2 * clamp(20px, 5vw, 80px)); margin: 0 auto; }
+.close__mark { position: relative; width: 100%; aspect-ratio: 1040 / 330; }
+.close__mark canvas { position: absolute; inset: -14% -4%; width: 108%; height: 128%; pointer-events: none; }
+.close__mark .fallback { font: 700 clamp(48px, 6.4vw, 104px)/1 "Outfit", sans-serif; letter-spacing: -0.04em; color: var(--navy); }
+.close__head p { margin: 28px auto 0; max-width: 34ch; font-size: 17px; color: var(--slate); text-wrap: balance; }
+.close__head .call { margin-top: 32px; }
+.close__head p.close__note { margin-top: 18px; font-size: 15px; }
+.close__photo { margin: clamp(32px, 6vh, 64px) auto 0; width: min(920px, 100%); }
+.close__photo img { width: 100%; height: auto; -webkit-mask-image: radial-gradient(50% 50% at 50% 54%, #000 62%, transparent 100%); mask-image: radial-gradient(50% 50% at 50% 54%, #000 62%, transparent 100%); }
+.close__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding: 24px clamp(20px, 5vw, 80px) max(24px, env(safe-area-inset-bottom)); font-size: 13px; color: var(--slate); text-align: left; border-top: 1px solid rgba(13,34,49,.08); }
+.close__foot img { width: 96px; height: auto; }
+.close__foot a { color: var(--ink); text-decoration: none; font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { .close__foot a:hover { text-decoration: underline; } }
+@media (max-width: 760px) {
+  .close__mark { aspect-ratio: 640 / 300; }
+  .close__photo { margin-top: 32px; }
+  .close__photo { width: 124%; margin-left: -12%; }
+  .close__foot { justify-content: center; text-align: center; }
+}
+</style>
+<section class="close" id="call" aria-labelledby="close-h">
+  <div class="close__head">
+    <div class="close__mark" data-close3d><h2 id="close-h" class="vh">Make the right move.</h2><canvas aria-hidden="true"></canvas><span class="fallback" aria-hidden="true">Make the right move.</span></div>
+    <p data-sc-in>New homes need a proper clean before move-in. We take care of it.</p>
+    <a class="call" href="tel:+18458982706" data-sc-in><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>Call 845-898-2706</a>
+    <p class="close__note" data-sc-in>Mention this ad to get a beautiful discount.</p>
+  </div>
+  <figure class="close__photo">
+    <img src="assets/team.webp" width="1800" height="1287" loading="lazy" alt="The CleanHut team in blue polos with mops, vacuums and a cleaning cart beside a white CleanHut van.">
+  </figure>
+  <footer class="close__foot"><img src="assets/logo.webp" width="978" height="342" alt="CleanHut"><span>Professional cleaning services for new homes</span><a href="tel:+18458982706">845-898-2706</a></footer>
+</section>
+
+</main>
+
+<script src="scrollcraft.js"></script>
+<script>
+{
+  ScrollCraft.mount(document.body);
+  setTimeout(() => { if (!document.documentElement.classList.contains('has3d')) document.documentElement.classList.add('no3d'); }, 5000);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fineP = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+  const ease = x => { x = clamp01(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+  const bar = document.querySelector('.bar'), hero = document.querySelector('.hero');
+  const heroMop = document.querySelector('.hero__mop'), logoImg = document.querySelector('[data-tilt]');
+  let lx = 0, ly = 0, ltx = 0, lty = 0;
+  if (fineP && !reduce) addEventListener('pointermove', e => { ltx = e.clientX / innerWidth - 0.5; lty = e.clientY / innerHeight - 0.5; }, { passive: true });
+
+  // each room is a panel in the page; the mop pass runs while it rises into view and holds briefly
+  const panels = [...document.querySelectorAll('[data-panel]')].map(el => ({
+    el, stage: el.querySelector('.panel__stage'), clean: el.querySelector('.clean'),
+    mop: el.querySelector('.mop'), sheen: el.querySelector('.sheen'),
+  }));
+  window.CHF = panels.map(() => 0);
+
+  // ---- the opening: the screen starts dusty, one mop stroke cleans it
+  const dust = hero.querySelector('.hero__dust'), puff = hero.querySelector('.hero__puff');
+  const pc = puff.getContext('2d');
+  // the mop waits off-screen right until the stroke starts
+  let intro = { active: scrollY < 10 && !reduce, dx: innerWidth * 0.6, rot: -9 }, parts = [];
+  const finish = () => {
+    if (hero.classList.contains('is-open')) return;
+    intro.active = false; intro.dx = 0; intro.rot = 0;
+    dust.hidden = true; hero.classList.add('is-open');
+    pc.clearRect(0, 0, puff.width, puff.height);
+  };
+  function playIntro() {
+    if (scrollY > 10) return finish();
+    if (reduce) { dust.style.transition = 'opacity 600ms ease'; requestAnimationFrame(() => { dust.style.opacity = '0'; hero.classList.add('is-open'); setTimeout(() => dust.hidden = true, 650); }); return; }
+    const W = hero.clientWidth, H = hero.clientHeight, dpr = Math.min(devicePixelRatio || 1, 1.5);
+    puff.width = W * dpr; puff.height = H * dpr; pc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const mr = heroMop.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+    const rest = (mr.left - intro.dx - hr.left + mr.width * 0.5) / W;   // head centre at rest, as a fraction of width
+    const headY = mr.bottom - hr.top - mr.height * 0.08;
+    intro.active = true;
+    const t0 = performance.now(), A = 1500, B = 900;
+    const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const easeO = x => 1 - Math.pow(1 - x, 3);
+    let shone = false, opened = false;
+    const step = now => {
+      if (!intro.active) return;
+      const t = now - t0;
+      let hx;
+      if (t < A) {
+        const k = easeIO(t / A); hx = 1.18 - k * 1.46;
+        dust.style.setProperty('--wx', (hx * 100).toFixed(2));
+        intro.rot = -9 + Math.sin(k * Math.PI * 5) * 2.5;
+        if (k > 0.04 && k < 0.97) for (let n = 0; n < 5; n++) parts.push({ x: hx * W + (Math.random() - 0.3) * 90, y: headY - Math.random() * 30, vx: 0.4 + Math.random() * 1.6, vy: -0.6 - Math.random() * 1.8, r: 1.5 + Math.random() * 4.5, a: 0.55, life: 0 });
+      } else {
+        dust.style.setProperty('--wx', '-40');
+        const k = easeO(Math.min(1, (t - A) / B)); hx = -0.28 + (rest + 0.28) * k;
+        intro.rot = -9 + 3 * k;
+      }
+      intro.dx = (hx - rest) * W;
+      if (!shone && t > A * 0.82) { shone = true; hero.classList.add('is-shining'); }
+      if (!opened && t > A * 0.75) { opened = true; hero.classList.add('is-open'); }
+      // dust puffs drifting up and settling
+      pc.clearRect(0, 0, W, H);
+      parts = parts.filter(p => (p.life += 16) < 1400);
+      for (const p of parts) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.012; p.vx *= 0.99;
+        const f = 1 - p.life / 1400;
+        pc.fillStyle = `rgba(196,188,176,${(p.a * f).toFixed(3)})`;
+        pc.beginPath(); pc.arc(p.x, p.y, p.r * (1 + (1 - f) * 1.5), 0, 6.283); pc.fill();
+      }
+      if (t < A + B || parts.length) requestAnimationFrame(step);
+      else { intro.active = false; intro.dx = 0; intro.rot = 0; dust.hidden = true; pc.clearRect(0, 0, W, H); }
+    };
+    requestAnimationFrame(step);
+  }
+  const skip = () => { if (!hero.classList.contains('is-open')) finish(); };
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, skip, { passive: true, once: true }));
+  const ready = [...hero.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : null);
+  const dustImg = new Image(); dustImg.src = 'assets/dust.webp';
+  ready.push(dustImg.decode ? dustImg.decode().catch(() => {}) : null);
+  Promise.race([Promise.all(ready), new Promise(r => setTimeout(r, 900))]).then(() => setTimeout(playIntro, 250));
+  setTimeout(() => { if (!intro.active) finish(); }, 6000);
+
+  function frame() {
+    const vh = innerHeight;
+    // cover
+    const hb = hero.getBoundingClientRect();
+    bar.toggleAttribute('data-hero', hb.top > -40);
+    if (hb.bottom > 0) {
+      const ho = Math.min(1, Math.max(0, -hb.top / hb.height));
+      lx += (ltx - lx) * 0.07; ly += (lty - ly) * 0.07;
+      if (!reduce) {
+        logoImg.style.transform = `rotateX(${(-ly * 7 + ho * 18).toFixed(2)}deg) rotateY(${(lx * 9).toFixed(2)}deg)`;
+        heroMop.style.transform = intro.active
+          ? `translate3d(${intro.dx.toFixed(1)}px, 0, 0) rotate(${intro.rot.toFixed(2)}deg)`
+          : `translate3d(${(ho * 34).toFixed(2)}vw, ${(-ho * 18).toFixed(2)}vh, 0) rotate(${(-6 + ho * 8).toFixed(2)}deg)`;
+      }
+    }
+    // rooms
+    panels.forEach((p, i) => {
+      const r = p.el.getBoundingClientRect();
+      if (r.bottom < -vh * 0.2 || r.top > vh * 1.2) return;
+      const sh = p.stage.offsetHeight, gap = parseFloat(getComputedStyle(p.stage).top) || 0;
+      const start = vh * 0.22, end = gap - (r.height - sh) * 0.9;
+      const m = reduce ? (r.top < vh * 0.5 ? 1 : 0) : ease((start - r.top) / (start - end));
+      const headX = 1.12 - m * 1.36;
+      p.stage.style.setProperty('--bx', (headX * 100).toFixed(2));
+      p.sheen.style.setProperty('--so', (m > 0 && m < 1 ? 0.9 * Math.sin(Math.PI * m) : 0).toFixed(3));
+      const W = p.stage.clientWidth, mw = p.mop.offsetWidth || W * 0.3;
+      const wob = reduce ? 0 : Math.sin(m * Math.PI * 7) * 2.2;
+      p.mop.style.transform = `translate3d(${(headX * W - mw * 0.5).toFixed(1)}px, 0, 0) rotate(${(-4 + wob).toFixed(2)}deg)`;
+      window.CHF[i] = ease((m - 0.36) / 0.26);
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { FontLoader } from './vendor/addons/FontLoader.js';
+import { TextGeometry } from './vendor/addons/TextGeometry.js';
+import { RoomEnvironment } from './vendor/addons/RoomEnvironment.js';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const font = new FontLoader().parse(await fetch('fonts/outfit-700.typeface.json').then(r => r.json()));
+const fov = 24, T = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+
+const gloss = (c, o = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, ...o });
+const mats = {
+  navy: [gloss('#06446A'), gloss('#0A6FA8', { roughness: 0.32 })],
+  dust: [new THREE.MeshStandardMaterial({ color: '#7A6E60', roughness: 0.95 }), new THREE.MeshStandardMaterial({ color: '#5C5247', roughness: 1 })],
+  close: [gloss('#06446A'), gloss('#10AFE5', { roughness: 0.3 })],
+};
+const geo = (str, depth = 26) => {
+  const g = new TextGeometry(str, { font, size: 100, depth, curveSegments: 10, bevelEnabled: true, bevelThickness: depth * 0.18, bevelSize: depth * 0.1, bevelSegments: 5 });
+  g.computeBoundingBox(); const b = g.boundingBox;
+  g.translate(-(b.max.x + b.min.x) / 2, -(b.max.y + b.min.y) / 2, -(b.max.z + b.min.z) / 2);
+  return { g, w: b.max.x - b.min.x, h: b.max.y - b.min.y };
+};
+
+// one small WebGL view per text block, living inside the page so it scrolls with it
+const views = [];
+function makeView(canvas, root, box, opts) {
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+  catch (e) { return null; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.95;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.7;
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-0.6, 1, 0.9); scene.add(key);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.25), root);
+  const camera = new THREE.PerspectiveCamera(fov, 1, 10, 20000);
+  const v = { canvas, renderer, scene, camera, root, box, opts, on: false, update: opts.update };
+  v.fit = () => {
+    const cw = canvas.clientWidth, ch = canvas.clientHeight; if (!cw || !ch) return;
+    renderer.setSize(cw, ch, false);
+    camera.aspect = cw / ch;
+    const dW = (box.w / opts.fitW) / 2 / (T * camera.aspect), dH = (box.h / opts.fitH) / 2 / T;
+    const d = Math.max(dW, dH);
+    camera.position.set(0, 0, d); camera.updateProjectionMatrix();
+    const hw = d * T * camera.aspect, pxToW = (2 * hw) / cw;
+    root.position.x = opts.center ? 0 : -hw + opts.leftPx(cw) * pxToW + box.w / 2;
+  };
+  new ResizeObserver(v.fit).observe(canvas); v.fit();
+  new IntersectionObserver(es => { v.on = es[0].isIntersecting; }, { rootMargin: '120px' }).observe(canvas);
+  views.push(v);
+  return v;
+}
+
+let ok = true;
+// room words: the dirty word on the front, the clean word on the back
+document.querySelectorAll('[data-word]').forEach((el, i) => {
+  const [a, b] = el.dataset.word.split('|');
+  const root = new THREE.Group(), card = new THREE.Group(); root.add(card);
+  const A = geo(a), B = geo(b), W = Math.max(A.w, B.w), H = Math.max(A.h, B.h);
+  const front = new THREE.Mesh(A.g, mats.dust), back = new THREE.Mesh(B.g, mats.navy);
+  front.position.set(A.w / 2 - W / 2, 0, 24); back.position.set(B.w / 2 - W / 2, 0, -24); back.rotation.x = Math.PI;
+  card.add(front, back);
+  const canvas = document.createElement('canvas'); el.prepend(canvas);
+  let f = 0;
+  const v = makeView(canvas, root, { w: W, h: H * 1.1 }, {
+    fitW: 0.84, fitH: 0.5, leftPx: cw => Math.min(64, Math.max(20, innerWidth * 0.04)),
+    update: (px, py) => {
+      f += ((window.CHF[i] || 0) - f) * (reduce ? 1 : 0.2);
+      card.rotation.x = f * Math.PI;
+      card.rotation.y = reduce ? 0 : -0.1 + px * 0.16;
+      front.visible = f < 0.5; back.visible = f >= 0.5;
+    },
+  });
+  if (!v) ok = false;
+});
+
+// closing line, two rows, settles as the section arrives
+{
+  const mark = document.querySelector('[data-close3d]');
+  const root = new THREE.Group(), inner = new THREE.Group(); root.add(inner);
+  const L1 = geo('Make the', 14), L2 = geo('right move.', 14), W = Math.max(L1.w, L2.w), lh = 128;
+  const m1 = new THREE.Mesh(L1.g, mats.close), m2 = new THREE.Mesh(L2.g, mats.close);
+  m1.position.set(0, lh / 2, 0); m2.position.set(0, -lh / 2, 0);
+  inner.add(m1, m2);
+  const canvas = mark.querySelector('canvas');
+  const v = makeView(canvas, root, { w: W, h: lh * 2 }, {
+    fitW: 0.86, fitH: 0.66, center: true,
+    update: (px, py) => {
+      const r = mark.getBoundingClientRect();
+      const k = 1 - Math.pow(1 - Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * 0.7))), 3);
+      inner.rotation.set(reduce ? 0 : (1 - k) * -0.7 + py * 0.05, reduce ? 0 : px * 0.1 + (1 - k) * 0.2, 0);
+    },
+  });
+  if (!v) ok = false;
+}
+
+if (!ok) { document.documentElement.classList.add('no3d'); views.forEach(v => v.canvas.remove()); views.length = 0; }
+else document.documentElement.classList.add('has3d');
+
+let px = 0, py = 0, tx = 0, ty = 0;
+if (fine && !reduce) addEventListener('pointermove', e => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+function tick() {
+  px += (tx - px) * 0.06; py += (ty - py) * 0.06;
+  for (const v of views) { if (!v.on) continue; v.update(px, py); v.renderer.render(v.scene, v.camera); }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
